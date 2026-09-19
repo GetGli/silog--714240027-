@@ -14,7 +14,7 @@ class SiLogApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blue,
+          seedColor: Colors.black,
         ),
         useMaterial3: true,
       ),
