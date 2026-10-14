@@ -77,12 +77,21 @@ Future<void> bandingkanWaktu() async {
 Future<void> main() async {
   print('1. Permintaan data dikirim...');
 
+  final mulaiBerurutan = DateTime.now();
+
   try {
     final status = await ambilStatusKiriman('SLG-002');
     print('2. $status');
 
     final ongkir = await ambilOngkir('SLG-002');
+
+    final durasiBerurutan =
+        DateTime.now().difference(mulaiBerurutan);
+
     print('3. Ongkos kirim: Rp${ongkir.toStringAsFixed(0)}');
+    print(
+      'Durasi berurutan: ${durasiBerurutan.inMilliseconds} ms',
+    );
   } on FormatException catch (e) {
     print('Kesalahan format: ${e.message}');
   } catch (e) {
