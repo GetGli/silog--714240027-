@@ -24,6 +24,42 @@ class DetailPengirimanPage extends StatelessWidget {
     );
   }
 
+  Future<void> _konfirmasiHapus(BuildContext context) async {
+    final konfirmasi = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Hapus Pengiriman?'),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus pengiriman '
+            '${pengiriman.resi}?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (konfirmasi == true && context.mounted) {
+      Navigator.pop(context, true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tgl = pengiriman.tanggalKirim;
@@ -67,6 +103,20 @@ class DetailPengirimanPage extends StatelessWidget {
             ),
 
             const SizedBox(height: 24),
+
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _konfirmasiHapus(context),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Hapus Pengiriman'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
 
             SizedBox(
               width: double.infinity,
