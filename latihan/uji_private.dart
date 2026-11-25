@@ -1,4 +1,4 @@
-import '../lib/model/gudang.dart';
+import 'package:silog_app/model/gudang.dart';
 
 void main() {
   final gudang = Gudang(

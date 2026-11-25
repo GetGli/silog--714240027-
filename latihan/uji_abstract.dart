@@ -1,5 +1,5 @@
 
-import '../lib/layanan/layanan_pengiriman.dart';
+import 'package:silog_app/layanan/layanan_pengiriman.dart';
 
 void main() {
   final layanan = LayananPengiriman(
