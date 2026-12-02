@@ -4,6 +4,7 @@ import 'package:sembast/sembast_io.dart';
 import 'package:sembast_web/sembast_web.dart';
 
 import '../model/stok.dart';
+import 'preferensi.dart';
 
 class StokRepository {
   static final StokRepository instance = StokRepository._();
@@ -94,6 +95,44 @@ class StokRepository {
     final daftar = await ambilSemua(kodeGudang: kodeGudang);
 
     return daftar.fold<int>(0, (a, s) => a + s.jumlah);
+  }
+
+  /// Integrasi Modul 10: tambah +1 stok per kode barang hasil pindai pada gudang aktif
+  Future<String> tambahDariPemindaian(List<String> daftarKode) async {
+    final kodeGudang = await Preferensi().ambilGudangTerakhir();
+
+    for (final raw in daftarKode) {
+      final teks = raw.trim();
+      if (teks.isEmpty) continue;
+
+      final bagian = teks.split(';');
+      final kodeBarang = bagian[0].trim();
+      final namaBarang = bagian.length > 1 && bagian[1].trim().isNotEmpty
+          ? bagian[1].trim()
+          : 'Barang $kodeBarang';
+
+      final stokGudang = await ambilSemua(kodeGudang: kodeGudang);
+      final indeks = stokGudang.indexWhere(
+        (s) => s.kodeBarang.toLowerCase() == kodeBarang.toLowerCase(),
+      );
+
+      if (indeks != -1) {
+        final lama = stokGudang[indeks];
+        await perbarui(lama.salinDengan(jumlah: lama.jumlah + 1));
+      } else {
+        await simpan(
+          Stok(
+            kodeBarang: kodeBarang,
+            namaBarang: namaBarang,
+            kodeGudang: kodeGudang,
+            jumlah: 1,
+            diperbaruiPada: DateTime.now(),
+          ),
+        );
+      }
+    }
+
+    return kodeGudang;
   }
 
   Future<void> kosongkan() async {

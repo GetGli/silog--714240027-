@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'barang.dart';
 import 'gudang.dart';
 import 'pelanggan.dart';
@@ -12,6 +14,16 @@ class Pengiriman {
   final DateTime tanggalKirim;
 
   String _status;
+
+  // Tugas Praktikum 2: Data koordinat saat status berubah menjadi Diterima
+  double? latitudeDiterima;
+  double? longitudeDiterima;
+  double? ketelitianDiterima;
+  DateTime? waktuDiterima;
+
+  // Tugas Praktikum 3: Data foto bukti serah terima
+  Uint8List? fotoBuktiBytes;
+  String? namaFileFoto;
 
   static const List<String> _daftarStatus = [
     'Draft',
@@ -30,6 +42,12 @@ class Pengiriman {
     required this.jumlah,
     required this.tanggalKirim,
     String status = 'Draft',
+    this.latitudeDiterima,
+    this.longitudeDiterima,
+    this.ketelitianDiterima,
+    this.waktuDiterima,
+    this.fotoBuktiBytes,
+    this.namaFileFoto,
   }) : _status = status {
     if (jumlah <= 0) {
       throw ArgumentError('Jumlah pengiriman harus lebih besar dari nol.');
@@ -48,19 +66,22 @@ class Pengiriman {
     required Pelanggan pelanggan,
     required int jumlah,
   }) : this(
-         resi: resi,
-         asal: asal,
-         kotaTujuan: kotaTujuan,
-         barang: barang,
-         pelanggan: pelanggan,
-         jumlah: jumlah,
-         tanggalKirim: DateTime.now(),
-         status: 'Menunggu Pickup',
-       );
+          resi: resi,
+          asal: asal,
+          kotaTujuan: kotaTujuan,
+          barang: barang,
+          pelanggan: pelanggan,
+          jumlah: jumlah,
+          tanggalKirim: DateTime.now(),
+          status: 'Menunggu Pickup',
+        );
 
   String get status => _status;
 
   double get nilaiBarang => barang.nilaiTotal(jumlah);
+
+  bool get punyaKoordinatDiterima =>
+      latitudeDiterima != null && longitudeDiterima != null;
 
   void ubahStatus(String statusBaru) {
     if (!_daftarStatus.contains(statusBaru)) {
@@ -77,6 +98,23 @@ class Pengiriman {
     }
 
     _status = statusBaru;
+  }
+
+  void catatPenerimaan({
+    required double latitude,
+    required double longitude,
+    double? ketelitian,
+  }) {
+    ubahStatus('Diterima');
+    latitudeDiterima = latitude;
+    longitudeDiterima = longitude;
+    ketelitianDiterima = ketelitian;
+    waktuDiterima = DateTime.now();
+  }
+
+  void simpanFotoBukti(Uint8List bytes, {String? namaFile}) {
+    fotoBuktiBytes = bytes;
+    namaFileFoto = namaFile;
   }
 
   @override

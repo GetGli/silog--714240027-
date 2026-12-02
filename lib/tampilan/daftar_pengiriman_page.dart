@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../data/data_contoh.dart';
+import '../data/stok_repository.dart';
 import '../model/pengiriman.dart';
 import '../widget/kartu_pengiriman.dart';
 import '../widget/ringkasan_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
 import 'order_page.dart';
+import 'peta_armada_page.dart';
+import 'pindai_page.dart';
 import 'stok_page.dart';
 
 class DaftarPengirimanPage extends StatefulWidget {
@@ -49,6 +52,7 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
 
     if (hasil != null) {
       setState(() => _daftar.insert(0, hasil));
+      dataPengiriman.insert(0, hasil);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -92,6 +96,8 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
                   content: Text('Pengiriman ${item.resi} berhasil dihapus'),
                 ),
               );
+            } else {
+              setState(() {});
             }
           },
         );
@@ -112,6 +118,40 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
       appBar: AppBar(
         title: const Text('Daftar Pengiriman'),
         actions: [
+          IconButton(
+            tooltip: 'Pindai Kode Barang',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () async {
+              final hasil = await Navigator.push<List<String>>(
+                context,
+                MaterialPageRoute(builder: (_) => const PindaiPage()),
+              );
+              if (!context.mounted || hasil == null || hasil.isEmpty) return;
+
+              final gudang = await StokRepository.instance.tambahDariPemindaian(
+                hasil,
+              );
+              if (!context.mounted) return;
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    '${hasil.length} barang terpindai ditambahkan (+1 unit) ke gudang $gudang',
+                  ),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Posisi Armada',
+            icon: const Icon(Icons.map),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PetaArmadaPage()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.cloud_download),
             tooltip: 'Order Layanan Web',
